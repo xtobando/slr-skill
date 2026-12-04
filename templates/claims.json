@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "claims": [
+    {
+      "id": "finding-1",
+      "text": "Replace with an actual review finding.",
+      "evidence": [
+        {"kind": "extraction", "decision_id": "decision_REPLACE", "field_id": "REPLACE"}
+      ]
+    },
+    {
+      "id": "result-1",
+      "text": "Replace with a claim supported by a project artifact.",
+      "evidence": [
+        {"kind": "artifact", "path": "results/check.json", "locator": "integrity result"}
+      ]
+    },
+    {
+      "id": "open-1",
+      "text": "Replace with a claim whose supporting evidence is pending.",
+      "evidence": []
+    }
+  ]
+}
