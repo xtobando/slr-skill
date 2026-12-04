@@ -1,4 +1,4 @@
 interface:
   display_name: "Systematic Literature Review"
-  short_description: "Search, screen, and synthesize scientific evidence"
+  short_description: "Review literature and draft evidence-linked papers"
   default_prompt: "Use $systematic-literature-review to plan and run my literature review."

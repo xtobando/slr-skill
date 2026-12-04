@@ -14,7 +14,7 @@ from .database import canonical_json, utc_now
 from .service import ReviewService
 
 
-def snapshot(service: ReviewService, cutoff: int | None = None) -> dict[str, Any]:
+def snapshot(service: ReviewService, cutoff: int | None = None, claims: list[dict] | None = None) -> dict[str, Any]:
     """Count records, reports and linked studies separately. Pending work remains explicit."""
     service.check_ready()
     with service.db.connect() as connection:
@@ -256,7 +256,13 @@ def snapshot(service: ReviewService, cutoff: int | None = None) -> dict[str, Any
             "SELECT event_hash FROM events WHERE sequence<=? ORDER BY sequence DESC LIMIT 1",
             (cutoff,),
         ).fetchone()
+        trail = None
+        if claims is not None:
+            from .evidence_trail import review_trail
+
+            trail = review_trail(service, connection, cutoff, claims, summary, records, searches, duplicates)
     return {
+        **({"evidence_trail": trail} if trail is not None else {}),
         "schema_version": 1,
         "review_id": service.config.protocol.review_id,
         "protocol_revision": service.config.revision,
@@ -290,8 +296,11 @@ def latex_escape(value: Any) -> str:
     return "".join(replacements.get(char, char) for char in str(value))
 
 
-def export_snapshot(service: ReviewService, cutoff: int | None = None) -> Path:
-    result = snapshot(service, cutoff)
+def export_snapshot(service: ReviewService, cutoff: int | None = None, claims_path: Path | None = None) -> Path:
+    from .evidence_trail import read_claims, write_trail
+
+    result = snapshot(service, cutoff, read_claims(claims_path) if claims_path else None)
+    trail = result.pop("evidence_trail", None)
     directory = (
         service.config.root
         / service.config.protocol.paths.exports
@@ -347,6 +356,15 @@ def export_snapshot(service: ReviewService, cutoff: int | None = None) -> Path:
         )
         entries.append(f"@misc{{{item['id']},\n{content}\n}}")
     (directory / "references.bib").write_text("\n\n".join(entries) + "\n", encoding="utf-8")
+    if trail is not None:
+        write_trail(directory, service.config.root, {
+            "schema_version": 1,
+            "review_id": result["review_id"],
+            "protocol_revision": result["protocol_revision"],
+            "event_sequence": result["event_sequence"],
+            "event_head_hash": result["event_head_hash"],
+            "claims": trail,
+        })
     manifest = {
         "created_at": utc_now(),
         "protocol_revision": service.config.revision,

@@ -21,6 +21,8 @@ flowchart TD
 
 The diagram follows a formal review. Discovery and standalone PDF reading can start immediately. Optional semantic ranking orders the screening queue. The researcher decides which papers qualify.
 
+For paper writing, the skill adapts to the study type and links claims to results, sources, and other project artifacts. A review can also export its evidence trail with the report. See [paper writing](references/write-paper.md) and [decision confirmation](references/confirm-decisions.md).
+
 ## Get started with your agent
 
 For Codex, run this from the project where you want the skill available:
@@ -33,7 +35,7 @@ Start a new session and ask:
 
 > Use the systematic-literature-review skill. Help me set it up in this environment, run its version and doctor checks, then draft a search plan for my research question. Tell me if my chosen features need an additional download or account.
 
-The model in your agent environment can walk you through the entire setup, locate the installation, run checks with its terminal tools, and help enable the features you choose. With uv installed, the bundled lockfile handles Python and the core libraries on first use. Keep the review workspace separate from this folder. Enter private credentials and confirm scientific decisions in your own terminal.
+The model in your agent environment can walk you through the entire setup, locate the installation, run checks with its terminal tools, and help enable the features you choose. With uv installed, the bundled lockfile handles Python and the core libraries on first use. Keep the review workspace separate from this folder. Enter private credentials through the supported credential setup. An agent can prepare a decision for your explicit confirmation in chat and run the recording command afterward.
 
 | Task | What you need |
 | --- | --- |

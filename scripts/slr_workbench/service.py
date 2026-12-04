@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from .confirmations import verify_head
 from .config import Configuration
 from .database import Database, canonical_json, stable_id, utc_now
 from .models import Draft, Evidence, RecordInput
@@ -59,20 +60,21 @@ class ReviewService:
             ).fetchone()
         )
 
-    def approve_protocol(self, reviewer: str, reason: str) -> None:
+    def approve_protocol(self, reviewer: str, reason: str, *, confirmation: dict | None = None) -> None:
         """Called by the interactive human interface; identity is an audit label, not authentication."""
         self.check_ready()
         self.require_reviewer(reviewer)
         if not reason.strip():
             raise ValueError("Protocol approval requires a justification")
         with self.db.connect(write=True) as connection:
+            receipt = verify_head(connection, confirmation)
             Database.event(
                 connection,
                 self.config.revision,
                 "protocol_approved",
                 "review",
                 self.config.protocol.review_id,
-                {"reason": reason},
+                {"reason": reason, **receipt},
                 "human",
                 reviewer,
             )
@@ -528,6 +530,7 @@ class ReviewService:
         reviewer: str,
         revised: Draft | None = None,
         adjudication: bool = False,
+        *, confirmation: dict | None = None,
     ) -> str:
         self.check_ready()
         self.require_reviewer(reviewer)
@@ -540,6 +543,7 @@ class ReviewService:
             raise ValueError("A revised decision must keep the same proposal target and revision")
         decision_id = "decision_" + uuid4().hex
         with self.db.connect(write=True) as connection:
+            receipt = verify_head(connection, confirmation)
             self.validate_draft(draft, connection)
             if adjudication:
                 reviewers = connection.execute(
@@ -587,6 +591,7 @@ class ReviewService:
                     "stage": draft.stage,
                     "choice": draft.suggestion,
                     "adjudication": adjudication,
+                    **receipt,
                 },
                 "human",
                 reviewer,
@@ -663,12 +668,13 @@ class ReviewService:
             )
         return document_id
 
-    def retrieval_status(self, report_id: str, status: str, reason: str, reviewer: str) -> None:
+    def retrieval_status(self, report_id: str, status: str, reason: str, reviewer: str, *, confirmation: dict | None = None) -> None:
         self.check_ready()
         self.require_reviewer(reviewer)
         if status not in ("sought", "not_retrieved") or not reason.strip():
             raise ValueError("Use sought or not_retrieved and supply a reason")
         with self.db.connect(write=True) as connection:
+            receipt = verify_head(connection, confirmation)
             if not self.entity_exists(connection, "report", report_id):
                 raise ValueError("Unknown publication ID")
             if (
@@ -685,17 +691,18 @@ class ReviewService:
                 "retrieval_status",
                 "report",
                 report_id,
-                {"status": status, "reason": reason},
+                {"status": status, "reason": reason, **receipt},
                 "human",
                 reviewer,
             )
 
-    def link_study(self, report_id: str, study_id: str, label: str, reviewer: str) -> None:
+    def link_study(self, report_id: str, study_id: str, label: str, reviewer: str, *, confirmation: dict | None = None) -> None:
         self.check_ready()
         self.require_reviewer(reviewer)
         if not study_id.strip() or not label.strip():
             raise ValueError("Study ID and label are required")
         with self.db.connect(write=True) as connection:
+            receipt = verify_head(connection, confirmation)
             if not self.entity_exists(connection, "report", report_id):
                 raise ValueError("Unknown publication ID")
             connection.execute(
@@ -707,18 +714,19 @@ class ReviewService:
                 "study_linked",
                 "report",
                 report_id,
-                {"study_id": study_id, "label": label},
+                {"study_id": study_id, "label": label, **receipt},
                 "human",
                 reviewer,
             )
 
-    def unlink_study(self, report_id: str, study_id: str, reason: str, reviewer: str) -> None:
+    def unlink_study(self, report_id: str, study_id: str, reason: str, reviewer: str, *, confirmation: dict | None = None) -> None:
         """Correct a study association by appending an event, preserving its history."""
         self.check_ready()
         self.require_reviewer(reviewer)
         if not reason.strip():
             raise ValueError("A study-link correction requires a reason")
         with self.db.connect(write=True) as connection:
+            receipt = verify_head(connection, confirmation)
             if not self.entity_exists(connection, "report", report_id) or not self.entity_exists(
                 connection, "study", study_id
             ):
@@ -729,7 +737,7 @@ class ReviewService:
                 "study_unlinked",
                 "report",
                 report_id,
-                {"study_id": study_id, "reason": reason},
+                {"study_id": study_id, "reason": reason, **receipt},
                 "human",
                 reviewer,
             )

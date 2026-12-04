@@ -252,9 +252,9 @@ def unlink_study(
     execute(action)
 
 
-def report(current: ReviewService, at_sequence: int | None = None) -> None:
+def report(current: ReviewService, at_sequence: int | None = None, claims: Path | None = None) -> None:
     """Export PRISMA count JSON, screening/summary CSV, LaTeX and a hash manifest."""
-    execute(lambda: {"export_directory": export_snapshot(current, at_sequence)})
+    execute(lambda: {"export_directory": export_snapshot(current, at_sequence, claims)})
 
 
 def audit(current: ReviewService) -> None:
@@ -385,6 +385,20 @@ def app(argv: Sequence[str] | None = None) -> None:
         from ..skill_commands import dispatch
 
         execute(lambda: dispatch(selected, project, args))
+        return
+    if selected in {"prepare-confirmation", "record-confirmation"}:
+        from ..confirmations import prepare, record
+
+        current = ReviewService(load_configuration(project))
+        if selected == "prepare-confirmation":
+            execute(lambda: prepare(current, args["action"], args["payload"]))
+        else:
+            execute(lambda: record(current, args["receipt"]))
+        return
+    if selected == "manuscript-evidence":
+        from ..evidence_trail import export_manuscript
+
+        execute(lambda: export_manuscript(project, args["claims"], args["output"]))
         return
     if selected in {"backup", "backup-verify", "restore"}:
         from ..backups import create_backup, restore_backup, verify_backup
