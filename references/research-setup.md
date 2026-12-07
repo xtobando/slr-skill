@@ -18,7 +18,13 @@ Branch using the answers.
 
 ## Verify sources and apply choices
 
-Use original methods publications, maintaining organizations' manuals, official provider documentation, and current venue instructions. Record the exact title, version or edition, link, and relevant section. Check that each recommendation applies to the field, review type, and study designs at hand. When guidance is unavailable, note the gap and ask for a supplied copy or a choice.
+Use original methods publications, maintaining organizations' manuals, official provider documentation, and current venue instructions. Record the exact title, version or edition, link, and relevant section. Check that each recommendation applies to the field, review type, and study designs at hand.
+
+### When you cannot access a required source
+
+1. Check the project files and materials the researcher already supplied. If web search is unavailable, a source is inaccessible, or the available material omits a requirement, identify the exact information still needed and the decision it affects.
+2. Ask the researcher for that information. Request an accessible copy, the relevant excerpt, or their explicit project requirement. For a methodology, ask for the handbook or methods paper, its edition if known, and the sections that govern the missing steps. If you cannot open links, ask for an upload or pasted text. Never ask for passwords or API keys in chat.
+3. Record the source and section of any material the researcher supplies. If they provide a project decision without a source, record it as researcher-supplied guidance and leave external compliance unverified. Keep unresolved requirements pending in the project notes. Continue independent work and wait for the missing information before applying dependent settings or claiming compliance with an external requirement.
 
 For a new manuscript, keep a human-readable research-setup.md in its workspace. Record the paper type, field, question, venue, review type when applicable, chosen method and version, reporting standard, evidence sources, and decisions still open. This file is a project note read by the model. Apply executable review settings in protocol.yaml, workflow.yaml, the supported auxiliary files, or the relevant command options.
 
